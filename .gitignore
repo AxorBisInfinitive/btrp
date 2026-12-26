@@ -1,0 +1,27 @@
+# Local documentation and test scripts
+/debug/
+/docs/
+
+# Maven build output
+/target/
+/dependency-reduced-pom.xml
+
+# IDE metadata
+/.idea/
+/*.iml
+/.classpath
+/.project
+/.settings/
+/.vscode/
+
+# Python caches and local environments
+__pycache__/
+*.pyc
+/.pytest_cache/
+/.venv/
+
+# Local logs and OS metadata
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
