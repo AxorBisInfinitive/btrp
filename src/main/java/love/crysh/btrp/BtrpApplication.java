@@ -60,7 +60,7 @@ public final class BtrpApplication {
             System.err.println("Cannot bind to 127.0.0.1:" + port + "; the port is unavailable");
             System.exit(1);
         } catch (IOException e) {
-            System.err.println("Cannot start BTRP on 127.0.0.1:" + port);
+            System.err.println("Cannot start BTRP on 127.0.0.1:" + port + ": " + e.getMessage());
             System.exit(1);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

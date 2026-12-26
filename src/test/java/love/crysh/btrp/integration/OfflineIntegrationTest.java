@@ -41,6 +41,7 @@ class OfflineIntegrationTest {
     private static final String ID = "/sessions";
     private static final String CLOSE = "/sessions/close";
     private static final String TRANSLATE = "/translate";
+    private static final String OPTIONS = "/translate/options";
     private final ObjectMapper mapper = Json.mapper();
     private final AtomicLong clock = new AtomicLong();
     private final AtomicInteger pages = new AtomicInteger();
@@ -84,6 +85,52 @@ class OfflineIntegrationTest {
         if (upstreamClient != null) upstreamClient.shutdownNow();
         if (stub != null) stub.stop(0);
         if (stubExecutor != null) stubExecutor.shutdownNow();
+    }
+
+    @Test
+    void listsSnapshotOptionsWithoutASessionOrUpstreamRequests() throws Exception {
+        var response = call("GET", OPTIONS, null);
+        assertEquals(200, response.statusCode(), response.body());
+        assertEquals("application/json; charset=utf-8", response.headers().firstValue("Content-Type").orElseThrow());
+        assertEquals("no-store", response.headers().firstValue("Cache-Control").orElseThrow());
+        var catalog = read(response);
+        assertEquals(4, catalog.size());
+        assertEquals("2026-12-26", catalog.path("snapshotDate").asText());
+        var from = catalog.path("from");
+        var to = catalog.path("to");
+        assertEquals(180, from.size());
+        assertEquals(179, to.size());
+        assertEquals("auto-detect", from.get(0).path("value").asText());
+        assertEquals("\u81ea\u52a8\u68c0\u6d4b", from.get(0).path("label").asText());
+        for (int i = 0; i < to.size(); i++) {
+            assertEquals(from.get(i + 1), to.get(i));
+        }
+        var tone = catalog.path("tone");
+        assertEquals(2, tone.size());
+        assertEquals("Casual", tone.path("default").asText());
+        assertEquals(List.of("Standard", "Casual", "Formal"),
+                tone.path("options").valueStream().map(option -> option.path("value").asText()).toList());
+
+        var wrongMethod = call("POST", OPTIONS, "{}");
+        assertError(wrongMethod, 405, "METHOD_NOT_ALLOWED");
+        assertEquals("GET", wrongMethod.headers().firstValue("Allow").orElseThrow());
+        assertError(call("GET", OPTIONS + "?lang=en", null), 400, "INVALID_REQUEST");
+        assertEquals(0, pages.get());
+        assertTrue(posts.isEmpty());
+    }
+
+    @Test
+    void omitsToneOnlyForStandardAndStillForwardsValuesOutsideTheCatalog() throws Exception {
+        String id = create();
+        for (String tone : List.of("Standard", "standard", "Custom")) {
+            var body = Map.of("sessionId", id, "text", "test", "from", "unlisted", "to", "en", "tone", tone);
+            assertEquals(200, call("POST", TRANSLATE, mapper.writeValueAsString(body)).statusCode());
+        }
+        assertEquals(3, posts.size());
+        assertFalse(posts.getFirst().form().containsKey("tone"));
+        assertEquals("standard", posts.get(1).form().get("tone"));
+        assertEquals("Custom", posts.get(2).form().get("tone"));
+        assertTrue(posts.stream().allMatch(p -> "unlisted".equals(p.form().get("fromLang"))));
     }
 
     @Test

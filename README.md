@@ -36,12 +36,13 @@ java -jar target/btrp-0.1.0-SNAPSHOT.jar --version
 
 ## HTTP API
 
-| 方法   | 路径              | 请求体                | 成功状态         |
-| ------ | ----------------- | --------------------- | ---------------- |
-| `GET`  | `/health`         | 无                    | `200 OK`         |
-| `POST` | `/sessions`       | `{}`                  | `201 Created`    |
-| `POST` | `/translate`      | 翻译参数              | `200 OK`         |
-| `POST` | `/sessions/close` | `{"sessionId":"..."}` | `204 No Content` |
+| 方法   | 路径                 | 请求体                | 成功状态         |
+| ------ | -------------------- | --------------------- | ---------------- |
+| `GET`  | `/health`            | 无                    | `200 OK`         |
+| `GET`  | `/translate/options` | 无                    | `200 OK`         |
+| `POST` | `/sessions`          | `{}`                  | `201 Created`    |
+| `POST` | `/translate`         | 翻译参数              | `200 OK`         |
+| `POST` | `/sessions/close`    | `{"sessionId":"..."}` | `204 No Content` |
 
 请求与响应约定：
 
@@ -54,6 +55,26 @@ java -jar target/btrp-0.1.0-SNAPSHOT.jar --version
 ### 健康检查
 
 `GET /health` 返回 `{"status":"ok"}`，表示本地服务可用。
+
+### 查询翻译选项
+
+`GET /translate/options` 返回随 JAR 发布的语言和语气选项，无需创建会话。
+
+```powershell
+$options = Invoke-RestMethod 'http://127.0.0.1:8080/translate/options'
+$options.to
+```
+
+| 响应字段       | 类型     | 含义                              |
+| -------------- | -------- | --------------------------------- |
+| `snapshotDate` | 字符串   | 选项快照日期，格式为 `YYYY-MM-DD`  |
+| `from`         | 选项数组 | 源语言选项，包含 `auto-detect`     |
+| `to`           | 选项数组 | 目标语言选项                       |
+| `tone.default` | 字符串   | 翻译请求省略 `tone` 时使用的值     |
+| `tone.options` | 选项数组 | 语气选项                           |
+
+每个选项包含两个字符串：`value` 用于提交翻译，区分大小写；`label` 用于显示。
+目录适合填充下拉列表；具体语言组合和语气的支持情况以上游响应为准。
 
 ### 创建会话
 
@@ -91,9 +112,11 @@ java -jar target/btrp-0.1.0-SNAPSHOT.jar --version
 字段约束：
 
 - `from` 和 `to` 须非空，最多 64 个 UTF-16 代码单元。
-  首尾不可有空白，且不含控制字符。
+  首尾不可有空白，且不含控制字符。源语言可填 `auto-detect`。
 - `text` 至少包含一个非空白字符。原有空白、换行和 Unicode 字符会保留。
 - 显式传入的 `tone` 须非空，最多 64 个 UTF-16 代码单元。
+  `Standard` 会在发往上游的请求中省略；其他显式值原样转发。
+  客户端省略 `tone` 时，BTRP 使用默认值 `Casual`。
 
 成功响应示例：
 

@@ -15,6 +15,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ExecutableJarIT {
     @Test
+    void packagesTheCatalogWithoutThePrivateResearch() throws IOException {
+        String resource = "btrp/translation-options.tsv";
+        Path artifact = Path.of(System.getProperty("btrp.artifact"));
+        try (var jar = new JarFile(artifact.toFile());
+             var catalog = ExecutableJarIT.class.getResourceAsStream("/" + resource)) {
+            assertNotNull(catalog);
+            assertArrayEquals(catalog.readAllBytes(), read(jar, resource));
+            assertFalse(jar.stream().anyMatch(entry -> entry.getName().startsWith("docs/")
+                    || entry.getName().contains("BingTranslator-Request-Enums")));
+        }
+    }
+
+    @Test
     void containsTheUnmodifiedJacksonLicenseAndMergedNotices() throws Exception {
         Path artifact = Path.of(System.getProperty("btrp.artifact"));
         try (var jar = new JarFile(artifact.toFile())) {

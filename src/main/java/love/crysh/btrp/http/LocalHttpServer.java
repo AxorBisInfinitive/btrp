@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import love.crysh.btrp.api.ErrorCode;
 import love.crysh.btrp.api.TranslateRequest;
+import love.crysh.btrp.api.TranslationOptions;
 import love.crysh.btrp.translation.TranslationException;
 import love.crysh.btrp.translation.TranslationService;
 
@@ -22,17 +23,20 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class LocalHttpServer implements AutoCloseable {
     private static final System.Logger LOG = System.getLogger(LocalHttpServer.class.getName());
     private static final Map<String, String> METHODS = Map.of(
-            "/health", "GET", "/sessions", "POST", "/translate", "POST", "/sessions/close", "POST");
+            "/health", "GET", "/sessions", "POST", "/translate", "POST",
+            "/translate/options", "GET", "/sessions/close", "POST");
 
     private final HttpServer server;
     private final ExecutorService executor;
     private final TranslationService service;
+    private final TranslationOptions options;
     private final JsonHttp json;
     private final int stopSeconds;
     private final AtomicBoolean closed = new AtomicBoolean();
     private final AtomicLong requests = new AtomicLong();
 
     public LocalHttpServer(int port, ObjectMapper mapper, TranslationService service, int stopSeconds) throws IOException {
+        this.options = TranslationOptions.load();
         this.service = service;
         this.json = new JsonHttp(mapper);
         this.stopSeconds = stopSeconds;
@@ -120,6 +124,10 @@ public final class LocalHttpServer implements AutoCloseable {
             case "/translate" -> {
                 var request = TranslateRequest.parse(json.readObject(exchange));
                 json.write(exchange, 200, service.translate(request));
+                return 200;
+            }
+            case "/translate/options" -> {
+                json.write(exchange, 200, options);
                 return 200;
             }
             case "/sessions/close" -> {

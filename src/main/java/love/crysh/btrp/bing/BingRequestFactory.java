@@ -22,8 +22,9 @@ final class BingRequestFactory {
     }
 
     HttpRequest.BodyPublisher translationBody(BingPageParameters page, TranslationClient.Input input) {
+        String toneField = "Standard".equals(input.tone()) ? "" : "&tone=" + encode(input.tone());
         String form = "fromLang=" + encode(input.from()) + "&to=" + encode(input.to())
-                + "&tone=" + encode(input.tone()) + "&text=" + encode(input.text())
+                + toneField + "&text=" + encode(input.text())
                 + "&token=" + encode(page.token()) + "&key=" + page.key();
         return HttpRequest.BodyPublishers.ofString(form, StandardCharsets.UTF_8);
     }

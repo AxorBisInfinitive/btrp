@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 public record TranslateRequest(String sessionId, String from, String to, String text, String tone) {
+    static final String DEFAULT_TONE = "Casual";
     private static final Set<String> FIELDS = Set.of("sessionId", "from", "to", "text", "tone");
     private static final Pattern SESSION_ID = Pattern.compile("[A-Za-z0-9_-]{22}");
 
@@ -24,7 +25,7 @@ public record TranslateRequest(String sessionId, String from, String to, String 
         if (text.isBlank()) {
             throw invalid("Text must not be blank");
         }
-        String tone = object.has("tone") ? string(object, "tone") : "Casual";
+        String tone = object.has("tone") ? string(object, "tone") : DEFAULT_TONE;
         if (tone.isEmpty() || tone.length() > 64) {
             throw invalid("Invalid tone");
         }
