@@ -1,6 +1,10 @@
 # BingTranslatorReverseProxy (BTRP)
 
-BTRP 是一个在本机运行的 Java 翻译代理，将 Bing 网页翻译封装为 HTTP JSON 接口。
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+![Java 25](https://img.shields.io/badge/Java-25-orange?logo=openjdk&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-C71A36?logo=apachemaven&logoColor=white)
+
+BTRP 是一个在本机运行的 Java 反向代理服务器，将 Bing 网页翻译封装为 HTTP JSON 接口。
 
 ## 快速开始
 
@@ -67,11 +71,11 @@ $options.to
 
 | 响应字段       | 类型     | 含义                              |
 | -------------- | -------- | --------------------------------- |
-| `snapshotDate` | 字符串   | 选项快照日期，格式为 `YYYY-MM-DD`  |
-| `from`         | 选项数组 | 源语言选项，包含 `auto-detect`     |
-| `to`           | 选项数组 | 目标语言选项                       |
-| `tone.default` | 字符串   | 翻译请求省略 `tone` 时使用的值     |
-| `tone.options` | 选项数组 | 语气选项                           |
+| `snapshotDate` | 字符串   | 选项快照日期，格式为 `YYYY-MM-DD` |
+| `from`         | 选项数组 | 源语言选项，包含 `auto-detect`    |
+| `to`           | 选项数组 | 目标语言选项                      |
+| `tone.default` | 字符串   | 翻译请求省略 `tone` 时使用的值    |
+| `tone.options` | 选项数组 | 语气选项                          |
 
 每个选项包含两个字符串：`value` 用于提交翻译，区分大小写；`label` 用于显示。
 目录适合填充下拉列表；具体语言组合和语气的支持情况以上游响应为准。
